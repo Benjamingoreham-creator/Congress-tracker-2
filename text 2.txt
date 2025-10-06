@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congressional Speech & Debate Recency Tracker</title>
+    <style>
+        :root {
+            --primary-color: #1a3c6e;
+            --secondary-color: #4a7bc8;
+            --light-color: #f5f7fa;
+            --border-color: #e1e4e8;
+            --recent-color: #4caf50;
+            --moderate-color: #ff9800;
+            --old-color: #f44336;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .filters {
+            background-color: white;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        select, input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--primary-color);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .recency-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .recent {
+            background-color: var(--recent-color);
+        }
+        
+        .moderate {
+            background-color: var(--moderate-color);
+        }
+        
+        .old {
+            background-color: var(--old-color);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 1.5rem 0;
+            color: #666;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-group {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 0.5rem;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Congressional Speech & Debate Recency Tracker</h1>
+            <p>Monitor the latest speeches and debates from members of Congress</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section class="filters">
+            <h2>Filter Results</h2>
+            <div class="filter-group">
+                <select id="chamber">
+                    <option value="all">All Chambers</option>
+                    <option value="house">House of Representatives</option>
+                    <option value="senate">Senate</option>
+                </select>
+                
+                <select id="party">
+                    <option value="all">All Parties</option>
+                    <option value="democrat">Democrat</option>
+                    <option value="republican">Republican</option>
+                    <option value="independent">Independent</option>
+                </select>
+                
+                <select id="recency">
+                    <option value="all">All Time Periods</option>
+                    <option value="recent">Recent (Last 7 days)</option>
+                    <option value="moderate">Moderate (8-30 days)</option>
+                    <option value="old">Older (30+ days)</option>
+                </select>
+                
+                <input type="text" id="search" placeholder="Search by name or topic...">
+                
+                <button id="apply-filters">Apply Filters</button>
+                <button id="reset-filters">Reset</button>
+            </div>
+        </section>
+        
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Speeches Tracked</h3>
+                <div class="number" id="total-speeches">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Recent Speeches (Last 7 days)</h3>
+                <div class="number" id="recent-speeches">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Most Active Member</h3>
+                <div class="number" id="most-active">-</div>
+            </div>
+        </section>
+        
+        <section class="table-container">
+            <table id="speeches-table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Chamber</th>
+                        <th>Party</th>
+                        <th>Topic</th>
+                        <th>Date</th>
+                        <th>Recency</th>
+                    </tr>
+                </thead>
+                <tbody id="speeches-body">
+                    <!-- Table rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Congressional Speech & Debate Recency Tracker &copy; 2023</p>
+            <p>Data is updated regularly from official congressional records</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Sample data - in a real application, this would come from an API
+        const speechesData = [
+            { id: 1, name: "Alexandria Ocasio-Cortez", chamber: "house", party: "democrat", topic: "Climate Change", date: "2023-10-15" },
+            { id: 2, name: "Mitch McConnell", chamber: "senate", party: "republican", topic: "Budget Negotiations", date: "2023-10-12" },
+            { id: 3, name: "Nancy Pelosi", chamber: "house", party: "democrat", topic: "Healthcare", date: "2023-10-10" },
+            { id: 4, name: "Ted Cruz", chamber: "senate", party: "republican", topic: "Immigration", date: "2023-10-05" },
+            { id: 5, name: "Bernie Sanders", chamber: "senate", party: "independent", topic: "Income Inequality", date: "2023-10-01" },
+            { id: 6, name: "Marjorie Taylor Greene", chamber: "house", party: "republican", topic: "Government Spending", date: "2023-09-28" },
+            { id: 7, name: "Chuck Schumer", chamber: "senate", party: "democrat", topic: "Judicial Nominations", date: "2023-09-25" },
+            { id: 8, name: "Ilhan Omar", chamber: "house", party: "democrat", topic: "Foreign Policy", date: "202
